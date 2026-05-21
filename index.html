@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Urna Eletrônica - Angola 2026</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', Arial, sans-serif; 
+      text-align: center; 
+      background: #111827; 
+      margin: 0; 
+      padding: 0; 
+      height: 100vh; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+    }
+    
+    .tablet { 
+      width: 100vw; 
+      max-width: 450px; 
+      height: 100vh; 
+      max-height: 850px; 
+      background: #ffffff; 
+      overflow: hidden; 
+      display: flex; 
+      flex-direction: column; 
+      position: relative; 
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    
+    .header { 
+      background: #1e3a8a; 
+      color: white; 
+      padding: 14px; 
+      font-size: 0.9rem; 
+      font-weight: bold; 
+      border-bottom: 5px solid #f5c542; 
+      letter-spacing: 0.5px;
+    }
+    
+    .content { 
+      flex: 1; 
+      padding: 20px; 
+      display: flex; 
+      flex-direction: column; 
+      justify-content: center; 
+      align-items: center; 
+      background: #f8fafc;
+    }
+    
+    .footer { 
+      background: #64748b; 
+      color: white; 
+      padding: 10px; 
+      font-size: 0.85rem; 
+      font-weight: 500;
+    }
+    
+    .screen { 
+      display: none; 
+      width: 100%; 
+      height: 100%; 
+      flex-direction: column; 
+      justify-content: center; 
+      align-items: center; 
+    }
+    
+    .active { 
+      display: flex; 
+    }
+
+    /* TELA 1: AGUARDANDO */
+    .card-bloqueio {
+      background: white;
+      border-radius: 16px;
+      padding: 30px 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      width: 85%;
+      border: 1px solid #e2e8f0;
+    }
+    .biometric-box {
+      border: 3px dashed #1e3a8a;
+      border-radius: 12px;
+      padding: 20px;
+      display: inline-block;
+      margin: 20px 0;
+    }
+    .biometric-icon { 
+      font-size: 4.5rem; 
+      color: #1e3a8a; 
+      animation: pulse 2s infinite; 
+    }
+    @keyframes pulse { 
+      0% { opacity: 0.4; transform: scale(0.96); } 
+      50% { opacity: 1; transform: scale(1); } 
+      100% { opacity: 0.4; transform: scale(0.96); } 
+    }
+
+    /* TELA 2: CANDIDATOS */
+    .grid-candidatos { 
+      display: grid; 
+      grid-template-columns: repeat(2, 1fr); 
+      gap: 12px; 
+      width: 100%; 
+      margin-top: 15px; 
+    }
+    .card-cand { 
+      background: white; 
+      border: 2px solid #e2e8f0; 
+      border-radius: 14px; 
+      padding: 12px; 
+      text-align: center; 
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+    }
+    .card-cand img { 
+      width: 75px; 
+      height: 75px; 
+      border-radius: 50%; 
+      object-fit: cover; 
+      border: 3px solid #f5c542; 
+    }
+    .card-cand h3 { 
+      font-size: 0.95rem; 
+      margin: 6px 0 2px 0; 
+      color: #1e293b;
+    }
+    .card-cand .partido { 
+      font-size: 0.8rem; 
+      font-weight: bold;
+      margin: 0; 
+      color: #475569; 
+    }
+    .card-cand .numero {
+      font-size: 0.75rem;
+      margin: 2px 0 0 0;
+      color: #94a3b8;
+    }
+
+    /* FEEDBACK VISUAL DE SELEÇÃO */
+    .card-cand.destaque {
+      border-color: #22c55e !important;
+      background-color: #f0fdf4 !important;
+      transform: scale(1.06);
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.25);
+      z-index: 5;
+    }
+    .card-cand.destaque img {
+      border-color: #22c55e;
+    }
+    .card-cand.opaco {
+      opacity: 0.35;
+      transform: scale(0.94);
+      filter: grayscale(20%);
+    }
+
+    /* TELA 3: FIM */
+    .success-icon { 
+      font-size: 6.5rem; 
+      color: #22c55e; 
+    }
+    .fim-txt { 
+      font-size: 4rem; 
+      font-weight: 900; 
+      letter-spacing: 8px; 
+      color: #1e293b; 
+      margin-top: 20px; 
+    }
+  </style>
+</head>
+<body>
+
+  <div class="tablet">
+    <div class="header">🇦🇴 República de Angola | Eleições Gerais 2026</div>
+    
+    <div class="content">
+      
+      <!-- Tela 1: Aguardando Biometria -->
+      <div id="tela-aguardando" class="screen active">
+        <div class="card-bloqueio">
+          <h2 style="margin-top:0; font-size: 1.4rem;">👤 Aguardando Identificação</h2>
+          <div class="biometric-box">
+            <div class="biometric-icon">☝️</div>
+          </div>
+          <p style="color: #475569; font-size: 0.95rem; line-height: 1.5; margin: 0 auto; max-width: 290px;">
+            Por favor, coloque o seu dedo no sensor biométrico para liberar a votação.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tela 2: Votação -->
+      <div id="tela-votacao" class="screen">
+        <h3 style="color: #22c55e; margin: 0; font-size: 1.3rem;">✅ Votação Liberada!</h3>
+        <h2 style="margin: 4px 0 15px 0; color: #1e3a8a;" id="nome-eleitor">Olá, Eleitor</h2>
+        <p style="margin: 0; color: #475569; font-size: 0.95rem;">Selecione o seu candidato no teclado físico da urna:</p>
+        
+        <div class="grid-candidatos" id="grid-candidatos">
+          <div class="card-cand" id="cand-1" data-id="1">
+            <img src="joao_lourenco.jpg" alt="João Lourenço">
+            <h3>João Lourenço</h3>
+            <p class="partido">MPLA</p>
+            <p class="numero">Nº 01</p>
+          </div>
+          <div class="card-cand" id="cand-2" data-id="2">
+            <img src="adalberto_costa.jpg" alt="Adalberto Costa Júnior">
+            <h3>A. Costa Júnior</h3>
+            <p class="partido">UNITA</p>
+            <p class="numero">Nº 02</p>
+          </div>
+          <div class="card-cand" id="cand-3" data-id="3">
+            <img src="benedito_daniel.jpg" alt="Benedito Daniel">
+            <h3>Benedito Daniel</h3>
+            <p class="partido">PRS</p>
+            <p class="numero">Nº 03</p>
+          </div>
+          <div class="card-cand" id="cand-4" data-id="4">
+            <img src="nimi_a_simbi.jpg" alt="Nimi a Simbi">
+            <h3>Nimi a Simbi</h3>
+            <p class="partido">FNLA</p>
+            <p class="numero">Nº 04</p>
+          </div>
+          <div class="card-cand" id="cand-5" data-id="5" style="grid-column: span 2; max-width: 50%; margin: 0 auto; width: 100%;">
+            <img src="manuel_fernandes.jpg" alt="Manuel Fernandes">
+            <h3>Manuel Fernandes</h3>
+            <p class="partido">CASA-CE</p>
+            <p class="numero">Nº 05</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tela 3: Sucesso / Fim -->
+      <div id="tela-sucesso" class="screen">
+        <div class="success-icon">✅</div>
+        <h2 style="color: #22c55e; margin: 10px 0 0 0;">Voto Computado!</h2>
+        <p style="color: #475569; margin-top: 5px;">Obrigado por exercer a sua cidadania.</p>
+        <div class="fim-txt">FIM</div>
+      </div>
+
+    </div>
+    
+    <div class="footer" id="fase-txt">Fase 1: Identificação</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBGcIh4nju_MJ4ZTgl7rAdGdQUzawk3-JQ",
+      databaseURL: "https://tcc-biometrico-default-rtdb.firebaseio.com/",
+      projectId: "tcc-biometrico-default"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    function destacarCandidato(idEscolhido) {
+      for (let i = 1; i <= 5; i++) {
+        const card = document.getElementById(`cand-${i}`);
+        if (!card) continue;
+        if (idEscolhido && i == idEscolhido) {
+          card.classList.add("destaque");
+          card.classList.remove("opaco");
+        } else if (idEscolhido) {
+          card.classList.add("opaco");
+          card.classList.remove("destaque");
+        } else {
+          card.classList.remove("destaque", "opaco");
+        }
+      }
+    }
+
+    // Clique manual para testes no browser
+    document.querySelectorAll('.card-cand').forEach(card => {
+      card.addEventListener('click', () => {
+        destacarCandidato(card.getAttribute('data-id'));
+      });
+    });
+
+    const urnaRef = ref(db, 'urna');
+    onValue(urnaRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+
+      document.getElementById("tela-aguardando").classList.remove("active");
+      document.getElementById("tela-votacao").classList.remove("active");
+      document.getElementById("tela-sucesso").classList.remove("active");
+
+      if (data.status === "aguardando") {
+        destacarCandidato(null);
+        document.getElementById("tela-aguardando").classList.add("active");
+        document.getElementById("fase-txt").innerText = "Fase 1: Identificação";
+      } 
+      else if (data.status === "liberado") {
+        document.getElementById("nome-eleitor").innerText = "Olá, " + (data.eleitor_nome || "Eleitor");
+        document.getElementById("tela-votacao").classList.add("active");
+        document.getElementById("fase-txt").innerText = "Fase 2: Votação";
+        if (data.candidato_selecionado) {
+          destacarCandidato(data.candidato_selecionado);
+        } else {
+          destacarCandidato(null);
+        }
+      } 
+      else if (data.status === "sucesso") {
+        document.getElementById("tela-sucesso").classList.add("active");
+        document.getElementById("fase-txt").innerText = "Votação Concluída";
+      }
+    });
+  </script>
+</body>
+</html>
